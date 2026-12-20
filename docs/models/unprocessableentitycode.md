@@ -12,6 +12,4 @@ value: UnprocessableEntityCode = "unprocessable_entity"
 
 ## Values
 
-| Name                   | Value                  |
-| ---------------------- | ---------------------- |
-| `UNPROCESSABLE_ENTITY` | unprocessable_entity   |
+- `"unprocessable_entity"`

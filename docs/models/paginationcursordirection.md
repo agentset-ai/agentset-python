@@ -12,7 +12,5 @@ value: PaginationCursorDirection = "forward"
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `FORWARD`  | forward    |
-| `BACKWARD` | backward   |
+- `"forward"`
+- `"backward"`

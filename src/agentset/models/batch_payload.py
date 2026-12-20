@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 from .document_configoutput import DocumentConfigOutput, DocumentConfigOutputTypedDict
-from agentset.types import BaseModel, Nullable, OptionalNullable, UNSET, UNSET_SENTINEL
+from agentset.types import (
+    BaseModel,
+    Nullable,
+    OptionalNullable,
+    UNSET,
+    UNSET_SENTINEL,
+    current_exclude_none,
+    serialize_with_info,
+)
+from agentset.types.basemodel import current_filtered_dump
 from agentset.utils import validate_const
+from agentset.utils.unions import parse_open_union
+from functools import partial
 import pydantic
-from pydantic import Field, model_serializer
-from pydantic.functional_validators import AfterValidator
-from typing import List, Literal, Optional, Union
+from pydantic import ConfigDict, model_serializer
+from pydantic.functional_validators import AfterValidator, BeforeValidator
+from typing import Any, List, Literal, Optional, Union
 from typing_extensions import Annotated, NotRequired, TypeAliasType, TypedDict
 
 
@@ -39,15 +50,22 @@ class BatchPayloadItemManagedFile(BaseModel):
     r"""The document config."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["fileName", "config"])
         nullable_fields = set(["fileName"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
             is_nullable_and_explicitly_set = (
                 k in nullable_fields
                 and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
@@ -90,15 +108,22 @@ class BatchPayloadItemFile(BaseModel):
     r"""The document config."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["fileName", "config"])
         nullable_fields = set(["fileName"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
             is_nullable_and_explicitly_set = (
                 k in nullable_fields
                 and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
@@ -141,15 +166,22 @@ class BatchPayloadItemText(BaseModel):
     r"""The document config."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["fileName", "config"])
         nullable_fields = set(["fileName"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
             is_nullable_and_explicitly_set = (
                 k in nullable_fields
                 and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
@@ -176,9 +208,39 @@ BatchPayloadItemUnionTypedDict = TypeAliasType(
 )
 
 
+class UnknownBatchPayloadItemUnion(BaseModel):
+    r"""A BatchPayloadItemUnion variant the SDK doesn't recognize. Preserves the raw payload."""
+
+    type: Literal["UNKNOWN"] = "UNKNOWN"
+    raw: Any
+    is_unknown: Literal[True] = True
+
+    model_config = ConfigDict(frozen=True)
+
+
+_BATCH_PAYLOAD_ITEM_UNION_VARIANTS: dict[str, Any] = {
+    "TEXT": BatchPayloadItemText,
+    "FILE": BatchPayloadItemFile,
+    "MANAGED_FILE": BatchPayloadItemManagedFile,
+}
+
+
 BatchPayloadItemUnion = Annotated[
-    Union[BatchPayloadItemText, BatchPayloadItemFile, BatchPayloadItemManagedFile],
-    Field(discriminator="TYPE"),
+    Union[
+        BatchPayloadItemText,
+        BatchPayloadItemFile,
+        BatchPayloadItemManagedFile,
+        UnknownBatchPayloadItemUnion,
+    ],
+    BeforeValidator(
+        partial(
+            parse_open_union,
+            disc_key="type",
+            variants=_BATCH_PAYLOAD_ITEM_UNION_VARIANTS,
+            unknown_cls=UnknownBatchPayloadItemUnion,
+            union_name="BatchPayloadItemUnion",
+        )
+    ),
 ]
 
 

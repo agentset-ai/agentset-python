@@ -10,8 +10,12 @@ from .managed_file_payloadoutput import (
 )
 from .text_payload import TextPayload, TextPayloadTypedDict
 from .youtube_payloadoutput import YoutubePayloadOutput, YoutubePayloadOutputTypedDict
-from pydantic import Field
-from typing import Union
+from agentset.types import BaseModel
+from agentset.utils.unions import parse_open_union
+from functools import partial
+from pydantic import ConfigDict
+from pydantic.functional_validators import BeforeValidator
+from typing import Any, Literal, Union
 from typing_extensions import Annotated, TypeAliasType
 
 
@@ -29,6 +33,26 @@ IngestJobPayloadTypedDict = TypeAliasType(
 r"""The ingest job payload."""
 
 
+class UnknownIngestJobPayload(BaseModel):
+    r"""A IngestJobPayload variant the SDK doesn't recognize. Preserves the raw payload."""
+
+    type: Literal["UNKNOWN"] = "UNKNOWN"
+    raw: Any
+    is_unknown: Literal[True] = True
+
+    model_config = ConfigDict(frozen=True)
+
+
+_INGEST_JOB_PAYLOAD_VARIANTS: dict[str, Any] = {
+    "TEXT": TextPayload,
+    "FILE": FilePayloadOutput,
+    "MANAGED_FILE": ManagedFilePayloadOutput,
+    "CRAWL": CrawlPayloadOutput,
+    "YOUTUBE": YoutubePayloadOutput,
+    "BATCH": BatchPayload,
+}
+
+
 IngestJobPayload = Annotated[
     Union[
         TextPayload,
@@ -37,7 +61,16 @@ IngestJobPayload = Annotated[
         CrawlPayloadOutput,
         YoutubePayloadOutput,
         BatchPayload,
+        UnknownIngestJobPayload,
     ],
-    Field(discriminator="TYPE"),
+    BeforeValidator(
+        partial(
+            parse_open_union,
+            disc_key="type",
+            variants=_INGEST_JOB_PAYLOAD_VARIANTS,
+            unknown_cls=UnknownIngestJobPayload,
+            union_name="IngestJobPayload",
+        )
+    ),
 ]
 r"""The ingest job payload."""

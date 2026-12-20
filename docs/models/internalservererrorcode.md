@@ -12,6 +12,4 @@ value: InternalServerErrorCode = "internal_server_error"
 
 ## Values
 
-| Name                    | Value                   |
-| ----------------------- | ----------------------- |
-| `INTERNAL_SERVER_ERROR` | internal_server_error   |
+- `"internal_server_error"`

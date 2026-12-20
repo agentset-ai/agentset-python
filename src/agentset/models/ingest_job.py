@@ -7,7 +7,16 @@ from .ingest_job_configoutput import (
 )
 from .ingest_job_payload import IngestJobPayload, IngestJobPayloadTypedDict
 from .ingest_job_status import IngestJobStatus
-from agentset.types import BaseModel, Nullable, OptionalNullable, UNSET, UNSET_SENTINEL
+from agentset.types import (
+    BaseModel,
+    Nullable,
+    OptionalNullable,
+    UNSET,
+    UNSET_SENTINEL,
+    current_exclude_none,
+    serialize_with_info,
+)
+from agentset.types.basemodel import current_filtered_dump
 import pydantic
 from pydantic import model_serializer
 from typing_extensions import Annotated, NotRequired, TypedDict
@@ -91,6 +100,9 @@ class IngestJob(BaseModel):
     r"""The name of the ingest job."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["name"])
         nullable_fields = set(
@@ -107,12 +119,16 @@ class IngestJob(BaseModel):
                 "failedAt",
             ]
         )
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
             is_nullable_and_explicitly_set = (
                 k in nullable_fields
                 and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member

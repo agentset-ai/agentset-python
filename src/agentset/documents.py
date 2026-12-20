@@ -7,14 +7,14 @@ from agentset.types import OptionalNullable, UNSET
 from agentset.utils import get_security_from_env
 from agentset.utils.unmarshal_json_response import unmarshal_json_response
 from jsonpath import JSONPath
-from typing import Any, Awaitable, Dict, List, Mapping, Optional, Union
+from typing import Any, Awaitable, Dict, Iterable, List, Mapping, Optional, Union
 
 
 class Documents(BaseSDK):
     def list(
         self,
         *,
-        statuses: Optional[List[models.DocumentStatus]] = None,
+        statuses: Optional[Iterable[models.DocumentStatus]] = None,
         order_by: Optional[models.ListDocumentsOrderBy] = "createdAt",
         order: Optional[models.ListDocumentsOrder] = "desc",
         ingest_job_id: Optional[str] = None,
@@ -49,13 +49,16 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
             base_url = self._get_url(base_url, url_variables)
 
         request = models.ListDocumentsRequest(
-            statuses=statuses,
+            statuses=utils.unmarshal(statuses, Optional[List[models.DocumentStatus]]),
             order_by=order_by,
             order=order,
             ingest_job_id=ingest_job_id,
@@ -103,21 +106,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst docs = await ns.documents.all();\nconsole.log(docs);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -143,6 +143,9 @@ class Documents(BaseSDK):
                 per_page=per_page,
                 x_tenant_id=x_tenant_id,
                 retries=retries,
+                server_url=server_url,
+                timeout_ms=timeout_ms,
+                http_headers=http_headers,
             )
 
         response_data: Any = None
@@ -208,7 +211,7 @@ class Documents(BaseSDK):
     async def list_async(
         self,
         *,
-        statuses: Optional[List[models.DocumentStatus]] = None,
+        statuses: Optional[Iterable[models.DocumentStatus]] = None,
         order_by: Optional[models.ListDocumentsOrderBy] = "createdAt",
         order: Optional[models.ListDocumentsOrder] = "desc",
         ingest_job_id: Optional[str] = None,
@@ -243,13 +246,16 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
             base_url = self._get_url(base_url, url_variables)
 
         request = models.ListDocumentsRequest(
-            statuses=statuses,
+            statuses=utils.unmarshal(statuses, Optional[List[models.DocumentStatus]]),
             order_by=order_by,
             order=order,
             ingest_job_id=ingest_job_id,
@@ -297,21 +303,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst docs = await ns.documents.all();\nconsole.log(docs);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -340,6 +343,9 @@ class Documents(BaseSDK):
                 per_page=per_page,
                 x_tenant_id=x_tenant_id,
                 retries=retries,
+                server_url=server_url,
+                timeout_ms=timeout_ms,
+                http_headers=http_headers,
             )
 
         response_data: Any = None
@@ -428,6 +434,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -476,21 +485,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst document = await ns.documents.get(\"doc_123\");\nconsole.log(document);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -575,6 +581,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -623,21 +632,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst document = await ns.documents.get(\"doc_123\");\nconsole.log(document);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -722,6 +728,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -770,26 +779,23 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nawait ns.documents.delete("doc_123");\nconsole.log("Document queued for deletion");\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteDocumentResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(
@@ -869,6 +875,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -917,26 +926,23 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nawait ns.documents.delete("doc_123");\nconsole.log("Document queued for deletion");\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteDocumentResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(
@@ -1014,6 +1020,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1060,21 +1069,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst { url } = await ns.documents.getChunksDownloadUrl(\"doc_123\");\nconst data = await (await fetch(url)).json();\nconsole.log(data);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1159,6 +1165,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1205,21 +1214,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst { url } = await ns.documents.getChunksDownloadUrl(\"doc_123\");\nconst data = await (await fetch(url)).json();\nconsole.log(data);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1304,6 +1310,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1350,21 +1359,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\nimport fs from 'fs';\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst { url } = await ns.documents.getFileDownloadUrl(\"doc_123\");\nconst file = await fetch(url);\nfs.writeFileSync(\"file.pdf\", Buffer.from(await file.arrayBuffer()));\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1447,6 +1453,9 @@ class Documents(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1493,21 +1502,18 @@ class Documents(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Documents"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\nimport fs from 'fs';\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst { url } = await ns.documents.getFileDownloadUrl(\"doc_123\");\nconst file = await fetch(url);\nfs.writeFileSync(\"file.pdf\", Buffer.from(await file.arrayBuffer()));\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 

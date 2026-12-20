@@ -8,10 +8,12 @@ from .turbopuffer_configoutput import (
 )
 from agentset.types import BaseModel
 from agentset.utils import validate_const
+from agentset.utils.unions import parse_open_union
+from functools import partial
 import pydantic
-from pydantic import Field
-from pydantic.functional_validators import AfterValidator
-from typing import Literal, Union
+from pydantic import ConfigDict
+from pydantic.functional_validators import AfterValidator, BeforeValidator
+from typing import Any, Literal, Union
 from typing_extensions import Annotated, TypeAliasType, TypedDict
 
 
@@ -70,6 +72,25 @@ VectorStoreConfigTypedDict = TypeAliasType(
 r"""The vector store config."""
 
 
+class UnknownVectorStoreConfig(BaseModel):
+    r"""A VectorStoreConfig variant the SDK doesn't recognize. Preserves the raw payload."""
+
+    provider: Literal["UNKNOWN"] = "UNKNOWN"
+    raw: Any
+    is_unknown: Literal[True] = True
+
+    model_config = ConfigDict(frozen=True)
+
+
+_VECTOR_STORE_CONFIG_VARIANTS: dict[str, Any] = {
+    "MANAGED_PINECONE_OLD": VectorStoreConfigManagedPineconeOld,
+    "MANAGED_PINECONE": VectorStoreConfigManagedPinecone,
+    "MANAGED_TURBOPUFFER": VectorStoreConfigManagedTurbopuffer,
+    "PINECONE": PineconeConfigOutput,
+    "TURBOPUFFER": TurbopufferConfigOutput,
+}
+
+
 VectorStoreConfig = Annotated[
     Union[
         VectorStoreConfigManagedPineconeOld,
@@ -77,8 +98,17 @@ VectorStoreConfig = Annotated[
         VectorStoreConfigManagedTurbopuffer,
         PineconeConfigOutput,
         TurbopufferConfigOutput,
+        UnknownVectorStoreConfig,
     ],
-    Field(discriminator="PROVIDER"),
+    BeforeValidator(
+        partial(
+            parse_open_union,
+            disc_key="provider",
+            variants=_VECTOR_STORE_CONFIG_VARIANTS,
+            unknown_cls=UnknownVectorStoreConfig,
+            union_name="VectorStoreConfig",
+        )
+    ),
 ]
 r"""The vector store config."""
 

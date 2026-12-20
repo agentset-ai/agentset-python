@@ -12,6 +12,4 @@ value: RateLimitExceededCode = "rate_limit_exceeded"
 
 ## Values
 
-| Name                  | Value                 |
-| --------------------- | --------------------- |
-| `RATE_LIMIT_EXCEEDED` | rate_limit_exceeded   |
+- `"rate_limit_exceeded"`

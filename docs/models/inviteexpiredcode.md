@@ -12,6 +12,4 @@ value: InviteExpiredCode = "invite_expired"
 
 ## Values
 
-| Name             | Value            |
-| ---------------- | ---------------- |
-| `INVITE_EXPIRED` | invite_expired   |
+- `"invite_expired"`

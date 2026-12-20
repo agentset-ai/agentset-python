@@ -9,7 +9,7 @@
 
 ## create
 
-Generate a presigned URL for uploading a single file to the specified namespace.
+Generate a presigned URL for uploading a single file to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
 
 ### Example Usage
 
@@ -23,7 +23,7 @@ with Agentset(
     token="AGENTSET_API_KEY",
 ) as a_client:
 
-    res = a_client.uploads.create(file_name="document.pdf", content_type="application/pdf", file_size=1024)
+    res = a_client.uploads.create(file_name="document.pdf", content_type="application/pdf", file_size=1024.0)
 
     # Handle response
     print(res)
@@ -36,7 +36,7 @@ with Agentset(
 | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `file_name`                                                         | *str*                                                               | :heavy_check_mark:                                                  | File name                                                           | document.pdf                                                        |
 | `content_type`                                                      | *str*                                                               | :heavy_check_mark:                                                  | Content type                                                        | application/pdf                                                     |
-| `file_size`                                                         | *float*                                                             | :heavy_check_mark:                                                  | File size in bytes                                                  | 1024                                                                |
+| `file_size`                                                         | *float*                                                             | :heavy_check_mark:                                                  | File size in bytes. The maximum is 200 MB (5 MB on the Free plan).  | 1024                                                                |
 | `retries`                                                           | [Optional[utils.RetryConfig]](../../models/utils/retryconfig.md)    | :heavy_minus_sign:                                                  | Configuration to override the default retry behavior of the client. |                                                                     |
 
 ### Response
@@ -60,7 +60,7 @@ with Agentset(
 
 ## create_batch
 
-Generate presigned URLs for uploading multiple files to the specified namespace.
+Generate presigned URLs for uploading multiple files to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
 
 ### Example Usage
 

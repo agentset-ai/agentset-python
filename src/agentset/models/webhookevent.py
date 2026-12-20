@@ -19,7 +19,19 @@ r"""Webhook event schema"""
 WebhookEvent = Annotated[
     Union[
         Annotated[DocumentWebhookEvent, Tag("document.queued")],
+        Annotated[DocumentWebhookEvent, Tag("document.queued_for_resync")],
+        Annotated[DocumentWebhookEvent, Tag("document.queued_for_deletion")],
+        Annotated[DocumentWebhookEvent, Tag("document.processing")],
+        Annotated[DocumentWebhookEvent, Tag("document.error")],
+        Annotated[DocumentWebhookEvent, Tag("document.ready")],
+        Annotated[DocumentWebhookEvent, Tag("document.deleted")],
         Annotated[IngestJobWebhookEvent, Tag("ingest_job.queued")],
+        Annotated[IngestJobWebhookEvent, Tag("ingest_job.queued_for_resync")],
+        Annotated[IngestJobWebhookEvent, Tag("ingest_job.queued_for_deletion")],
+        Annotated[IngestJobWebhookEvent, Tag("ingest_job.processing")],
+        Annotated[IngestJobWebhookEvent, Tag("ingest_job.error")],
+        Annotated[IngestJobWebhookEvent, Tag("ingest_job.ready")],
+        Annotated[IngestJobWebhookEvent, Tag("ingest_job.deleted")],
     ],
     Discriminator(lambda m: get_discriminator(m, "event", "event")),
 ]

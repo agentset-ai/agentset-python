@@ -6,7 +6,7 @@ from agentset._hooks import HookContext
 from agentset.types import OptionalNullable, UNSET
 from agentset.utils import get_security_from_env
 from agentset.utils.unmarshal_json_response import unmarshal_json_response
-from typing import Any, List, Mapping, Optional, Union
+from typing import Any, Iterable, List, Mapping, Optional, Union
 
 
 class Uploads(BaseSDK):
@@ -23,11 +23,11 @@ class Uploads(BaseSDK):
     ) -> models.CreateUploadResponse:
         r"""Create presigned URL for file upload
 
-        Generate a presigned URL for uploading a single file to the specified namespace.
+        Generate a presigned URL for uploading a single file to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
 
         :param file_name: File name
         :param content_type: Content type
-        :param file_size: File size in bytes
+        :param file_size: File size in bytes. The maximum is 200 MB (5 MB on the Free plan).
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -37,6 +37,9 @@ class Uploads(BaseSDK):
         url_variables = None
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
+
+        if timeout_ms is None:
+            timeout_ms = 300000
 
         if server_url is not None:
             base_url = server_url
@@ -89,21 +92,18 @@ class Uploads(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Uploads"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\nimport fs from \'fs\';\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst result = await ns.uploads.upload({\n  file: fs.createReadStream("./example.md"),\n  contentType: "text/markdown",\n});\nconsole.log("Uploaded successfully: ", result.key);\n\n// OR get the pre-signed URL manually\nconst file = fs.readFileSync("./example.md");\nconst result = await ns.uploads.create({\n  fileName: "example.md",\n  fileSize: file.length,\n  contentType: "text/markdown",\n});\n\nawait fetch(result.url, {\n  method: "PUT",\n  body: file,\n  headers: {\n    "Content-Type": "text/markdown",\n  },\n});\nconsole.log("Uploaded successfully: ", result.key);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -175,11 +175,11 @@ class Uploads(BaseSDK):
     ) -> models.CreateUploadResponse:
         r"""Create presigned URL for file upload
 
-        Generate a presigned URL for uploading a single file to the specified namespace.
+        Generate a presigned URL for uploading a single file to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
 
         :param file_name: File name
         :param content_type: Content type
-        :param file_size: File size in bytes
+        :param file_size: File size in bytes. The maximum is 200 MB (5 MB on the Free plan).
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -189,6 +189,9 @@ class Uploads(BaseSDK):
         url_variables = None
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
+
+        if timeout_ms is None:
+            timeout_ms = 300000
 
         if server_url is not None:
             base_url = server_url
@@ -241,21 +244,18 @@ class Uploads(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Uploads"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\nimport fs from \'fs\';\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst result = await ns.uploads.upload({\n  file: fs.createReadStream("./example.md"),\n  contentType: "text/markdown",\n});\nconsole.log("Uploaded successfully: ", result.key);\n\n// OR get the pre-signed URL manually\nconst file = fs.readFileSync("./example.md");\nconst result = await ns.uploads.create({\n  fileName: "example.md",\n  fileSize: file.length,\n  contentType: "text/markdown",\n});\n\nawait fetch(result.url, {\n  method: "PUT",\n  body: file,\n  headers: {\n    "Content-Type": "text/markdown",\n  },\n});\nconsole.log("Uploaded successfully: ", result.key);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -318,7 +318,8 @@ class Uploads(BaseSDK):
         self,
         *,
         files: Union[
-            List[models.UploadFileSchema], List[models.UploadFileSchemaTypedDict]
+            Iterable[models.UploadFileSchema],
+            Iterable[models.UploadFileSchemaTypedDict],
         ],
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
@@ -327,7 +328,7 @@ class Uploads(BaseSDK):
     ) -> models.CreateBatchUploadResponse:
         r"""Create presigned URLs for batch file upload
 
-        Generate presigned URLs for uploading multiple files to the specified namespace.
+        Generate presigned URLs for uploading multiple files to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
 
         :param files:
         :param retries: Override the default retry configuration for this method
@@ -339,6 +340,9 @@ class Uploads(BaseSDK):
         url_variables = None
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
+
+        if timeout_ms is None:
+            timeout_ms = 300000
 
         if server_url is not None:
             base_url = server_url
@@ -389,21 +393,18 @@ class Uploads(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Uploads"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\nimport fs from \'fs\';\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst results = await ns.uploads.uploadBatch([\n  {\n    file: fs.createReadStream("./example-1.md"),\n    contentType: "text/markdown",\n  },\n  {\n    file: fs.createReadStream("./example-2.md"),\n    contentType: "text/markdown",\n  },\n]);\nconsole.log("Uploaded successfully: ", results.map((result) => result.key));\n\n// OR get the pre-signed URLs manually\nconst file1 = fs.readFileSync("./example-1.md");\nconst file2 = fs.readFileSync("./example-2.md");\n\nconst results = await ns.uploads.createBatch({\n  files: [\n    {\n      fileName: "example-1.md",\n      fileSize: file1.length,\n      contentType: "text/markdown",\n    },\n    {\n      fileName: "example-2.md",\n      fileSize: file2.length,\n      contentType: "text/markdown",\n    },\n  ],\n});\n\nawait Promise.all([file1, file2].map(async (file, i) => {\n  await fetch(results[i]!.url, {\n    method: "PUT",\n    body: file,\n    headers: {\n      "Content-Type": "text/markdown",\n    },\n  });\n}));\n\nconsole.log("Upload URLs:", results.map((result) => result.key));\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -466,7 +467,8 @@ class Uploads(BaseSDK):
         self,
         *,
         files: Union[
-            List[models.UploadFileSchema], List[models.UploadFileSchemaTypedDict]
+            Iterable[models.UploadFileSchema],
+            Iterable[models.UploadFileSchemaTypedDict],
         ],
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
@@ -475,7 +477,7 @@ class Uploads(BaseSDK):
     ) -> models.CreateBatchUploadResponse:
         r"""Create presigned URLs for batch file upload
 
-        Generate presigned URLs for uploading multiple files to the specified namespace.
+        Generate presigned URLs for uploading multiple files to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
 
         :param files:
         :param retries: Override the default retry configuration for this method
@@ -487,6 +489,9 @@ class Uploads(BaseSDK):
         url_variables = None
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
+
+        if timeout_ms is None:
+            timeout_ms = 300000
 
         if server_url is not None:
             base_url = server_url
@@ -537,21 +542,18 @@ class Uploads(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Uploads"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\nimport fs from \'fs\';\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst results = await ns.uploads.uploadBatch([\n  {\n    file: fs.createReadStream("./example-1.md"),\n    contentType: "text/markdown",\n  },\n  {\n    file: fs.createReadStream("./example-2.md"),\n    contentType: "text/markdown",\n  },\n]);\nconsole.log("Uploaded successfully: ", results.map((result) => result.key));\n\n// OR get the pre-signed URLs manually\nconst file1 = fs.readFileSync("./example-1.md");\nconst file2 = fs.readFileSync("./example-2.md");\n\nconst results = await ns.uploads.createBatch({\n  files: [\n    {\n      fileName: "example-1.md",\n      fileSize: file1.length,\n      contentType: "text/markdown",\n    },\n    {\n      fileName: "example-2.md",\n      fileSize: file2.length,\n      contentType: "text/markdown",\n    },\n  ],\n});\n\nawait Promise.all([file1, file2].map(async (file, i) => {\n  await fetch(results[i]!.url, {\n    method: "PUT",\n    body: file,\n    headers: {\n      "Content-Type": "text/markdown",\n    },\n  });\n}));\n\nconsole.log("Upload URLs:", results.map((result) => result.key));\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 

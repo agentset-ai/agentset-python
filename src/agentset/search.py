@@ -15,11 +15,11 @@ class Search(BaseSDK):
         *,
         query: str,
         x_tenant_id: Optional[str] = None,
-        top_k: Optional[float] = 10,
+        top_k: Optional[float] = 10.0,
         rerank: Optional[bool] = True,
         rerank_limit: Optional[float] = None,
-        rerank_model: Optional[models.SearchRerankModel] = "zeroentropy:zerank-2",
-        filter_: Optional[Dict[str, Any]] = None,
+        rerank_model: Optional[models.SearchRerankModel] = "cohere:rerank-v4.0-pro",
+        filter_: Optional[Mapping[str, Any]] = None,
         min_score: Optional[float] = None,
         include_relationships: Optional[bool] = False,
         include_metadata: Optional[bool] = True,
@@ -56,6 +56,9 @@ class Search(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -69,7 +72,7 @@ class Search(BaseSDK):
                 rerank=rerank,
                 rerank_limit=rerank_limit,
                 rerank_model=rerank_model,
-                filter_=filter_,
+                filter_=utils.unmarshal(filter_, Optional[Dict[str, Any]]),
                 min_score=min_score,
                 include_relationships=include_relationships,
                 include_metadata=include_metadata,
@@ -119,21 +122,18 @@ class Search(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Search"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst results = await ns.search(\"What is machine learning?\", {\n  topK: 20,\n  rerank: true,\n  rerankLimit: 10,\n});\nconsole.log(results);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -197,11 +197,11 @@ class Search(BaseSDK):
         *,
         query: str,
         x_tenant_id: Optional[str] = None,
-        top_k: Optional[float] = 10,
+        top_k: Optional[float] = 10.0,
         rerank: Optional[bool] = True,
         rerank_limit: Optional[float] = None,
-        rerank_model: Optional[models.SearchRerankModel] = "zeroentropy:zerank-2",
-        filter_: Optional[Dict[str, Any]] = None,
+        rerank_model: Optional[models.SearchRerankModel] = "cohere:rerank-v4.0-pro",
+        filter_: Optional[Mapping[str, Any]] = None,
         min_score: Optional[float] = None,
         include_relationships: Optional[bool] = False,
         include_metadata: Optional[bool] = True,
@@ -238,6 +238,9 @@ class Search(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -251,7 +254,7 @@ class Search(BaseSDK):
                 rerank=rerank,
                 rerank_limit=rerank_limit,
                 rerank_model=rerank_model,
-                filter_=filter_,
+                filter_=utils.unmarshal(filter_, Optional[Dict[str, Any]]),
                 min_score=min_score,
                 include_relationships=include_relationships,
                 include_metadata=include_metadata,
@@ -301,21 +304,18 @@ class Search(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Search"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst results = await ns.search(\"What is machine learning?\", {\n  topK: 20,\n  rerank: true,\n  rerankLimit: 10,\n});\nconsole.log(results);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 

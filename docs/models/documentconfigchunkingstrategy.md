@@ -14,7 +14,5 @@ value: DocumentConfigChunkingStrategy = "basic"
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `BASIC`    | basic      |
-| `BY_TITLE` | by_title   |
+- `"basic"`
+- `"by_title"`

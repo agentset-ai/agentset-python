@@ -3,12 +3,21 @@
 from __future__ import annotations
 from .document_configoutput import DocumentConfigOutput, DocumentConfigOutputTypedDict
 from .document_status import DocumentStatus
-from agentset.types import BaseModel, Nullable, UNSET_SENTINEL
+from agentset.types import (
+    BaseModel,
+    Nullable,
+    UNSET_SENTINEL,
+    current_exclude_none,
+    serialize_with_info,
+)
+from agentset.types.basemodel import current_filtered_dump
 from agentset.utils import validate_const
+from agentset.utils.unions import parse_open_union
+from functools import partial
 import pydantic
-from pydantic import Field, model_serializer
-from pydantic.functional_validators import AfterValidator
-from typing import Literal, Optional, Union
+from pydantic import ConfigDict, model_serializer
+from pydantic.functional_validators import AfterValidator, BeforeValidator
+from typing import Any, Literal, Optional, Union
 from typing_extensions import Annotated, NotRequired, TypeAliasType, TypedDict
 
 
@@ -35,14 +44,21 @@ class DocumentSourceYoutubeVideo(BaseModel):
     r"""The duration of the youtube video in seconds."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["duration"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 if val is not None or k not in optional_fields:
@@ -79,14 +95,21 @@ class DocumentSourceCrawledPage(BaseModel):
     r"""The language of the crawled page."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["title", "description", "language"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 if val is not None or k not in optional_fields:
@@ -158,6 +181,25 @@ DocumentSourceUnionTypedDict = TypeAliasType(
 r"""The source of the document."""
 
 
+class UnknownDocumentSourceUnion(BaseModel):
+    r"""A DocumentSourceUnion variant the SDK doesn't recognize. Preserves the raw payload."""
+
+    type: Literal["UNKNOWN"] = "UNKNOWN"
+    raw: Any
+    is_unknown: Literal[True] = True
+
+    model_config = ConfigDict(frozen=True)
+
+
+_DOCUMENT_SOURCE_UNION_VARIANTS: dict[str, Any] = {
+    "TEXT": DocumentSourceText,
+    "FILE": DocumentSourceFile,
+    "MANAGED_FILE": DocumentSourceManagedFile,
+    "CRAWLED_PAGE": DocumentSourceCrawledPage,
+    "YOUTUBE_VIDEO": DocumentSourceYoutubeVideo,
+}
+
+
 DocumentSourceUnion = Annotated[
     Union[
         DocumentSourceText,
@@ -165,8 +207,17 @@ DocumentSourceUnion = Annotated[
         DocumentSourceManagedFile,
         DocumentSourceCrawledPage,
         DocumentSourceYoutubeVideo,
+        UnknownDocumentSourceUnion,
     ],
-    Field(discriminator="TYPE"),
+    BeforeValidator(
+        partial(
+            parse_open_union,
+            disc_key="type",
+            variants=_DOCUMENT_SOURCE_UNION_VARIANTS,
+            unknown_cls=UnknownDocumentSourceUnion,
+            union_name="DocumentSourceUnion",
+        )
+    ),
 ]
 r"""The source of the document."""
 
@@ -188,13 +239,20 @@ class Properties(BaseModel):
     mime_type: Annotated[Nullable[str], pydantic.Field(alias="mimeType")]
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 m[k] = val
@@ -298,13 +356,20 @@ class Document(BaseModel):
     r"""The date and time the document failed."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 m[k] = val

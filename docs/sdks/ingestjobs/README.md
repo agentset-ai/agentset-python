@@ -27,7 +27,7 @@ with Agentset(
     token="AGENTSET_API_KEY",
 ) as a_client:
 
-    res = a_client.ingest_jobs.list(order_by="createdAt", order="desc", cursor_direction="forward", per_page=30)
+    res = a_client.ingest_jobs.list(order_by="createdAt", order="desc", cursor_direction="forward", per_page=30.0)
 
     while res is not None:
         # Handle items

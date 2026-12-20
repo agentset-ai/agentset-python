@@ -29,6 +29,7 @@ if TYPE_CHECKING:
         BatchPayloadItemUnion,
         BatchPayloadItemUnionTypedDict,
         BatchPayloadTypedDict,
+        UnknownBatchPayloadItemUnion,
     )
     from .batch_payload_input import (
         BatchPayloadInput,
@@ -132,6 +133,7 @@ if TYPE_CHECKING:
         DocumentTypedDict,
         Properties,
         PropertiesTypedDict,
+        UnknownDocumentSourceUnion,
     )
     from .document_config import (
         DocumentConfig,
@@ -154,6 +156,7 @@ if TYPE_CHECKING:
         DocumentWebhookEvent,
         DocumentWebhookEventData,
         DocumentWebhookEventDataTypedDict,
+        DocumentWebhookEventEvent,
         DocumentWebhookEventSourceCrawledPage,
         DocumentWebhookEventSourceCrawledPageTypedDict,
         DocumentWebhookEventSourceFile,
@@ -181,6 +184,7 @@ if TYPE_CHECKING:
         EmbeddingModelConfigOutputTextEmbedding3Large,
         EmbeddingModelConfigOutputTextEmbedding3LargeTypedDict,
         EmbeddingModelConfigOutputTypedDict,
+        UnknownEmbeddingModelConfigOutput,
     )
     from .enablehostingop import (
         EnableHostingGlobals,
@@ -272,7 +276,11 @@ if TYPE_CHECKING:
         IngestJobConfigOutputStrategy,
         IngestJobConfigOutputTypedDict,
     )
-    from .ingest_job_payload import IngestJobPayload, IngestJobPayloadTypedDict
+    from .ingest_job_payload import (
+        IngestJobPayload,
+        IngestJobPayloadTypedDict,
+        UnknownIngestJobPayload,
+    )
     from .ingest_job_payload_input import (
         IngestJobPayloadInput,
         IngestJobPayloadInputTypedDict,
@@ -282,6 +290,7 @@ if TYPE_CHECKING:
         IngestJobWebhookEvent,
         IngestJobWebhookEventData,
         IngestJobWebhookEventDataTypedDict,
+        IngestJobWebhookEventEvent,
         IngestJobWebhookEventTypedDict,
     )
     from .internalservererror import (
@@ -419,6 +428,7 @@ if TYPE_CHECKING:
     from .upload_file_schema import UploadFileSchema, UploadFileSchemaTypedDict
     from .upload_result_schema import UploadResultSchema, UploadResultSchemaTypedDict
     from .vector_store_config import (
+        UnknownVectorStoreConfig,
         VectorStoreConfig,
         VectorStoreConfigManagedPinecone,
         VectorStoreConfigManagedPineconeOld,
@@ -572,6 +582,7 @@ __all__ = [
     "DocumentWebhookEvent",
     "DocumentWebhookEventData",
     "DocumentWebhookEventDataTypedDict",
+    "DocumentWebhookEventEvent",
     "DocumentWebhookEventSourceCrawledPage",
     "DocumentWebhookEventSourceCrawledPageTypedDict",
     "DocumentWebhookEventSourceFile",
@@ -677,6 +688,7 @@ __all__ = [
     "IngestJobWebhookEvent",
     "IngestJobWebhookEventData",
     "IngestJobWebhookEventDataTypedDict",
+    "IngestJobWebhookEventEvent",
     "IngestJobWebhookEventTypedDict",
     "InternalServerErrorCode",
     "InternalServerErrorError",
@@ -771,6 +783,11 @@ __all__ = [
     "UnauthorizedCode",
     "UnauthorizedError",
     "UnauthorizedErrorTypedDict",
+    "UnknownBatchPayloadItemUnion",
+    "UnknownDocumentSourceUnion",
+    "UnknownEmbeddingModelConfigOutput",
+    "UnknownIngestJobPayload",
+    "UnknownVectorStoreConfig",
     "UnprocessableEntityCode",
     "UnprocessableEntityError",
     "UnprocessableEntityErrorTypedDict",
@@ -838,6 +855,7 @@ _dynamic_imports: dict[str, str] = {
     "BatchPayloadItemUnion": ".batch_payload",
     "BatchPayloadItemUnionTypedDict": ".batch_payload",
     "BatchPayloadTypedDict": ".batch_payload",
+    "UnknownBatchPayloadItemUnion": ".batch_payload",
     "BatchPayloadInput": ".batch_payload_input",
     "BatchPayloadInputItemFile": ".batch_payload_input",
     "BatchPayloadInputItemFileTypedDict": ".batch_payload_input",
@@ -923,6 +941,7 @@ _dynamic_imports: dict[str, str] = {
     "DocumentTypedDict": ".document",
     "Properties": ".document",
     "PropertiesTypedDict": ".document",
+    "UnknownDocumentSourceUnion": ".document",
     "DocumentConfig": ".document_config",
     "DocumentConfigChunkingStrategy": ".document_config",
     "DocumentConfigMetadata": ".document_config",
@@ -939,6 +958,7 @@ _dynamic_imports: dict[str, str] = {
     "DocumentWebhookEvent": ".documentwebhookevent",
     "DocumentWebhookEventData": ".documentwebhookevent",
     "DocumentWebhookEventDataTypedDict": ".documentwebhookevent",
+    "DocumentWebhookEventEvent": ".documentwebhookevent",
     "DocumentWebhookEventSourceCrawledPage": ".documentwebhookevent",
     "DocumentWebhookEventSourceCrawledPageTypedDict": ".documentwebhookevent",
     "DocumentWebhookEventSourceFile": ".documentwebhookevent",
@@ -962,6 +982,7 @@ _dynamic_imports: dict[str, str] = {
     "EmbeddingModelConfigOutputTextEmbedding3Large": ".embedding_model_configoutput",
     "EmbeddingModelConfigOutputTextEmbedding3LargeTypedDict": ".embedding_model_configoutput",
     "EmbeddingModelConfigOutputTypedDict": ".embedding_model_configoutput",
+    "UnknownEmbeddingModelConfigOutput": ".embedding_model_configoutput",
     "EnableHostingGlobals": ".enablehostingop",
     "EnableHostingGlobalsTypedDict": ".enablehostingop",
     "EnableHostingRequest": ".enablehostingop",
@@ -1038,12 +1059,14 @@ _dynamic_imports: dict[str, str] = {
     "IngestJobConfigOutputTypedDict": ".ingest_job_configoutput",
     "IngestJobPayload": ".ingest_job_payload",
     "IngestJobPayloadTypedDict": ".ingest_job_payload",
+    "UnknownIngestJobPayload": ".ingest_job_payload",
     "IngestJobPayloadInput": ".ingest_job_payload_input",
     "IngestJobPayloadInputTypedDict": ".ingest_job_payload_input",
     "IngestJobStatus": ".ingest_job_status",
     "IngestJobWebhookEvent": ".ingestjobwebhookevent",
     "IngestJobWebhookEventData": ".ingestjobwebhookevent",
     "IngestJobWebhookEventDataTypedDict": ".ingestjobwebhookevent",
+    "IngestJobWebhookEventEvent": ".ingestjobwebhookevent",
     "IngestJobWebhookEventTypedDict": ".ingestjobwebhookevent",
     "InternalServerErrorCode": ".internalservererror",
     "InternalServerErrorError": ".internalservererror",
@@ -1156,6 +1179,7 @@ _dynamic_imports: dict[str, str] = {
     "UploadFileSchemaTypedDict": ".upload_file_schema",
     "UploadResultSchema": ".upload_result_schema",
     "UploadResultSchemaTypedDict": ".upload_result_schema",
+    "UnknownVectorStoreConfig": ".vector_store_config",
     "VectorStoreConfig": ".vector_store_config",
     "VectorStoreConfigManagedPinecone": ".vector_store_config",
     "VectorStoreConfigManagedPineconeOld": ".vector_store_config",

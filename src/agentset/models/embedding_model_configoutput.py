@@ -19,10 +19,12 @@ from .voyage_embedding_configoutput import (
 )
 from agentset.types import BaseModel
 from agentset.utils import validate_const
+from agentset.utils.unions import parse_open_union
+from functools import partial
 import pydantic
-from pydantic import Field
-from pydantic.functional_validators import AfterValidator
-from typing import Literal, Union
+from pydantic import ConfigDict
+from pydantic.functional_validators import AfterValidator, BeforeValidator
+from typing import Any, Literal, Union
 from typing_extensions import Annotated, TypeAliasType, TypedDict
 
 
@@ -58,6 +60,25 @@ EmbeddingModelConfigOutputTypedDict = TypeAliasType(
 r"""The embedding model config. If not provided, our managed embedding model will be used. Note: You can't change the embedding model config after the namespace is created."""
 
 
+class UnknownEmbeddingModelConfigOutput(BaseModel):
+    r"""A EmbeddingModelConfigOutput variant the SDK doesn't recognize. Preserves the raw payload."""
+
+    provider: Literal["UNKNOWN"] = "UNKNOWN"
+    raw: Any
+    is_unknown: Literal[True] = True
+
+    model_config = ConfigDict(frozen=True)
+
+
+_EMBEDDING_MODEL_CONFIG_OUTPUT_VARIANTS: dict[str, Any] = {
+    "OPENAI": OpenaiEmbeddingConfigOutput,
+    "AZURE_OPENAI": AzureEmbeddingConfigOutput,
+    "VOYAGE": VoyageEmbeddingConfigOutput,
+    "GOOGLE": GoogleEmbeddingConfigOutput,
+    "MANAGED_OPENAI": EmbeddingModelConfigOutputTextEmbedding3Large,
+}
+
+
 EmbeddingModelConfigOutput = Annotated[
     Union[
         OpenaiEmbeddingConfigOutput,
@@ -65,8 +86,17 @@ EmbeddingModelConfigOutput = Annotated[
         VoyageEmbeddingConfigOutput,
         GoogleEmbeddingConfigOutput,
         EmbeddingModelConfigOutputTextEmbedding3Large,
+        UnknownEmbeddingModelConfigOutput,
     ],
-    Field(discriminator="PROVIDER"),
+    BeforeValidator(
+        partial(
+            parse_open_union,
+            disc_key="provider",
+            variants=_EMBEDDING_MODEL_CONFIG_OUTPUT_VARIANTS,
+            unknown_cls=UnknownEmbeddingModelConfigOutput,
+            union_name="EmbeddingModelConfigOutput",
+        )
+    ),
 ]
 r"""The embedding model config. If not provided, our managed embedding model will be used. Note: You can't change the embedding model config after the namespace is created."""
 

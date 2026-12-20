@@ -10,7 +10,5 @@ value: SearchMode = "semantic"
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `SEMANTIC` | semantic   |
-| `KEYWORD`  | keyword    |
+- `"semantic"`
+- `"keyword"`

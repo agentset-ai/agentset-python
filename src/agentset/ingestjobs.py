@@ -7,14 +7,14 @@ from agentset.types import OptionalNullable, UNSET
 from agentset.utils import get_security_from_env
 from agentset.utils.unmarshal_json_response import unmarshal_json_response
 from jsonpath import JSONPath
-from typing import Any, Awaitable, Dict, List, Mapping, Optional, Union
+from typing import Any, Awaitable, Dict, Iterable, List, Mapping, Optional, Union
 
 
 class IngestJobs(BaseSDK):
     def list(
         self,
         *,
-        statuses: Optional[List[models.IngestJobStatus]] = None,
+        statuses: Optional[Iterable[models.IngestJobStatus]] = None,
         order_by: Optional[models.ListIngestJobsOrderBy] = "createdAt",
         order: Optional[models.ListIngestJobsOrder] = "desc",
         cursor: Optional[str] = None,
@@ -47,13 +47,16 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
             base_url = self._get_url(base_url, url_variables)
 
         request = models.ListIngestJobsRequest(
-            statuses=statuses,
+            statuses=utils.unmarshal(statuses, Optional[List[models.IngestJobStatus]]),
             order_by=order_by,
             order=order,
             cursor=cursor,
@@ -100,21 +103,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst jobs = await ns.ingestion.all();\nconsole.log(jobs);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -139,6 +139,9 @@ class IngestJobs(BaseSDK):
                 per_page=per_page,
                 x_tenant_id=x_tenant_id,
                 retries=retries,
+                server_url=server_url,
+                timeout_ms=timeout_ms,
+                http_headers=http_headers,
             )
 
         response_data: Any = None
@@ -204,7 +207,7 @@ class IngestJobs(BaseSDK):
     async def list_async(
         self,
         *,
-        statuses: Optional[List[models.IngestJobStatus]] = None,
+        statuses: Optional[Iterable[models.IngestJobStatus]] = None,
         order_by: Optional[models.ListIngestJobsOrderBy] = "createdAt",
         order: Optional[models.ListIngestJobsOrder] = "desc",
         cursor: Optional[str] = None,
@@ -237,13 +240,16 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
             base_url = self._get_url(base_url, url_variables)
 
         request = models.ListIngestJobsRequest(
-            statuses=statuses,
+            statuses=utils.unmarshal(statuses, Optional[List[models.IngestJobStatus]]),
             order_by=order_by,
             order=order,
             cursor=cursor,
@@ -290,21 +296,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst jobs = await ns.ingestion.all();\nconsole.log(jobs);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -332,6 +335,9 @@ class IngestJobs(BaseSDK):
                 per_page=per_page,
                 x_tenant_id=x_tenant_id,
                 retries=retries,
+                server_url=server_url,
+                timeout_ms=timeout_ms,
+                http_headers=http_headers,
             )
 
         response_data: Any = None
@@ -430,6 +436,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -492,21 +501,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst job = await ns.ingestion.create({\n  payload: {\n    type: "TEXT",\n    text: "This is some content to ingest into the knowledge base.",\n  },\n  config: {\n    metadata: {\n      foo: "bar",\n    },\n    chunkSize: 2048,\n  },\n});\nconsole.log(job);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -601,6 +607,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -663,21 +672,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst job = await ns.ingestion.create({\n  payload: {\n    type: "TEXT",\n    text: "This is some content to ingest into the knowledge base.",\n  },\n  config: {\n    metadata: {\n      foo: "bar",\n    },\n    chunkSize: 2048,\n  },\n});\nconsole.log(job);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -762,6 +768,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -810,21 +819,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst job = await ns.ingestion.get(\"job_123\");\nconsole.log(job);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -909,6 +915,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -957,21 +966,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst job = await ns.ingestion.get(\"job_123\");\nconsole.log(job);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1056,6 +1062,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1104,26 +1113,23 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nawait ns.ingestion.delete("job_123");\nconsole.log("Ingest job queued for deletion");\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteIngestJobResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(
@@ -1203,6 +1209,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1251,26 +1260,23 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nawait ns.ingestion.delete("job_123");\nconsole.log("Ingest job queued for deletion");\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteIngestJobResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(
@@ -1350,6 +1356,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1398,21 +1407,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst result = await ns.ingestion.reIngest("job_123");\nconsole.log("Job queued for re-ingestion: ", result);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1497,6 +1503,9 @@ class IngestJobs(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1545,21 +1554,18 @@ class IngestJobs(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Ingest Jobs"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst result = await ns.ingestion.reIngest("job_123");\nconsole.log("Job queued for re-ingestion: ", result);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 

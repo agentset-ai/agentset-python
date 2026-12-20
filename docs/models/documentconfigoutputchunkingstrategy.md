@@ -8,13 +8,15 @@
 
 ```python
 from agentset.models import DocumentConfigOutputChunkingStrategy
+
+# Open enum: unrecognized values are captured as UnrecognizedStr
 value: DocumentConfigOutputChunkingStrategy = "basic"
 ```
 
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `BASIC`    | basic      |
-| `BY_TITLE` | by_title   |
+This is an open enum. Unrecognized values will not fail type checks.
+
+- `"basic"`
+- `"by_title"`

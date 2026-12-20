@@ -2,13 +2,33 @@
 
 from __future__ import annotations
 from .document_status import DocumentStatus
-from agentset.types import BaseModel, Nullable, OptionalNullable, UNSET, UNSET_SENTINEL
+from agentset.types import (
+    BaseModel,
+    Nullable,
+    OptionalNullable,
+    UNSET,
+    UNSET_SENTINEL,
+    current_exclude_none,
+    serialize_with_info,
+)
+from agentset.types.basemodel import current_filtered_dump
 from agentset.utils import get_discriminator, validate_const
 import pydantic
 from pydantic import Discriminator, Tag, model_serializer
 from pydantic.functional_validators import AfterValidator
 from typing import Literal, Optional, Union
 from typing_extensions import Annotated, NotRequired, TypeAliasType, TypedDict
+
+
+DocumentWebhookEventEvent = Literal[
+    "document.queued",
+    "document.queued_for_resync",
+    "document.queued_for_deletion",
+    "document.processing",
+    "document.error",
+    "document.ready",
+    "document.deleted",
+]
 
 
 class DocumentWebhookEventSourceYoutubeVideoTypedDict(TypedDict):
@@ -34,14 +54,21 @@ class DocumentWebhookEventSourceYoutubeVideo(BaseModel):
     r"""The duration of the youtube video in seconds."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["duration"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 if val is not None or k not in optional_fields:
@@ -78,14 +105,21 @@ class DocumentWebhookEventSourceCrawledPage(BaseModel):
     r"""The language of the crawled page."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["title", "description", "language"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 if val is not None or k not in optional_fields:
@@ -241,17 +275,24 @@ class DocumentWebhookEventData(BaseModel):
     r"""Error message if document processing failed."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["totalCharacters", "totalChunks", "totalPages", "error"])
         nullable_fields = set(
             ["name", "totalCharacters", "totalChunks", "totalPages", "error"]
         )
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
             is_nullable_and_explicitly_set = (
                 k in nullable_fields
                 and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
@@ -272,9 +313,9 @@ class DocumentWebhookEventTypedDict(TypedDict):
     r"""Triggered when a document is queued, processed, ready, or deleted."""
 
     id: str
+    event: DocumentWebhookEventEvent
     created_at: str
     data: DocumentWebhookEventDataTypedDict
-    event: Literal["document.queued"]
 
 
 class DocumentWebhookEvent(BaseModel):
@@ -282,17 +323,11 @@ class DocumentWebhookEvent(BaseModel):
 
     id: str
 
+    event: DocumentWebhookEventEvent
+
     created_at: Annotated[str, pydantic.Field(alias="createdAt")]
 
     data: DocumentWebhookEventData
-
-    EVENT: Annotated[
-        Annotated[
-            Literal["document.queued"],
-            AfterValidator(validate_const("document.queued")),
-        ],
-        pydantic.Field(alias="event"),
-    ] = "document.queued"
 
 
 try:

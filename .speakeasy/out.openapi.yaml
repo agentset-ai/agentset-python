@@ -274,7 +274,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/NamespaceIdRef"
       responses:
-        "204":
+        "200":
           description: "The deleted namespace"
           content:
             application/json:
@@ -580,7 +580,7 @@ paths:
         - $ref: "#/components/parameters/JobIdRef"
         - $ref: "#/components/parameters/TenantIdRef"
       responses:
-        "204":
+        "200":
           description: "The deleted ingest job"
           content:
             application/json:
@@ -874,7 +874,7 @@ paths:
         - $ref: "#/components/parameters/DocumentIdRef"
         - $ref: "#/components/parameters/TenantIdRef"
       responses:
-        "204":
+        "200":
           description: "The deleted document"
           content:
             application/json:
@@ -1065,7 +1065,7 @@ paths:
                   minimum: 1
                   maximum: 100
                 rerankModel:
-                  default: "zeroentropy:zerank-2"
+                  default: "cohere:rerank-v4.0-pro"
                   description: "The reranking model to use."
                   type: "string"
                   enum:
@@ -1128,6 +1128,8 @@ paths:
                           type: "number"
                           minimum: 0
                           maximum: 1
+                        rerankScore:
+                          type: "number"
                         text:
                           type: "string"
                         relationships:
@@ -1142,7 +1144,6 @@ paths:
                           additionalProperties: {}
                       required:
                         - "id"
-                        - "score"
                       additionalProperties: false
                 required:
                   - "success"
@@ -1171,7 +1172,7 @@ paths:
       operationId: "createUpload"
       x-speakeasy-name-override: "create"
       summary: "Create presigned URL for file upload"
-      description: "Generate a presigned URL for uploading a single file to the specified namespace."
+      description: "Generate a presigned URL for uploading a single file to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans."
       tags:
         - "Uploads"
       security:
@@ -1227,7 +1228,7 @@ paths:
       operationId: "createBatchUpload"
       x-speakeasy-name-override: "createBatch"
       summary: "Create presigned URLs for batch file upload"
-      description: "Generate presigned URLs for uploading multiple files to the specified namespace."
+      description: "Generate presigned URLs for uploading multiple files to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans."
       tags:
         - "Uploads"
       security:
@@ -1452,7 +1453,8 @@ paths:
                   items:
                     type: "string"
                 systemPrompt:
-                  type: "string"
+                  description: "Custom instructions for the chat. Agentset always appends its retrieval and citation rules, so inline citations keep working. Send an empty string to reset to Agentset's default prompt; leave it out to keep the current prompt."
+                  type: string
                 exampleQuestions:
                   maxItems: 4
                   type: "array"
@@ -1484,6 +1486,7 @@ paths:
                   type: "string"
                   enum:
                     - "openai:gpt-4.1"
+                    - "openai:gpt-5.5"
                     - "openai:gpt-5.2"
                     - "openai:gpt-5.1"
                     - "openai:gpt-5"
@@ -1547,7 +1550,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/NamespaceIdRef"
       responses:
-        "204":
+        "200":
           description: "The deleted hosting configuration"
           content:
             application/json:
@@ -1820,6 +1823,7 @@ components:
         - "gcp-us-east4"
         - "gcp-northamerica-northeast2"
         - "gcp-europe-west3"
+        - "gcp-europe-west1"
         - "gcp-asia-southeast1"
         - "gcp-gcp-asia-northeast3"
         - "aws-eu-central-1"
@@ -2344,7 +2348,7 @@ components:
           type: "number"
           minimum: 1
           maximum: 209715200
-          description: "File size in bytes"
+          description: "File size in bytes. The maximum is 200 MB (5 MB on the Free plan)."
           examples:
             - 1024
       required:
@@ -3097,7 +3101,7 @@ components:
             - type: "null"
         systemPrompt:
           default: null
-          description: "The system prompt used for the chat interface."
+          description: "Custom instructions layered on top of Agentset's retrieval and citation rules. `null` means the chat uses Agentset's default prompt."
           anyOf:
             - type: "string"
             - type: "null"
@@ -3703,6 +3707,7 @@ components:
                     type: "string"
                     enum:
                       - "forbidden"
+                      - "exceeded_limit"
                     description: "A short code indicating the error code returned."
                     example: "forbidden"
                   message:
@@ -3773,6 +3778,7 @@ components:
                     type: "string"
                     enum:
                       - "conflict"
+                      - "invite_pending"
                     description: "A short code indicating the error code returned."
                     example: "conflict"
                   message:
@@ -3976,3 +3982,4 @@ components:
       description: "Default authentication mechanism"
       scheme: "bearer"
       x-speakeasy-example: "AGENTSET_API_KEY"
+x-speakeasy-timeout: 300000

@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 from .hosting import Hosting, HostingTypedDict
-from agentset.types import BaseModel, Nullable, OptionalNullable, UNSET, UNSET_SENTINEL
+from agentset.types import (
+    BaseModel,
+    Nullable,
+    OptionalNullable,
+    UNSET,
+    UNSET_SENTINEL,
+    current_exclude_none,
+    serialize_with_info,
+)
+from agentset.types.basemodel import current_filtered_dump
 from agentset.utils import FieldMetadata, PathParamMetadata, validate_const
 import pydantic
 from pydantic import model_serializer
@@ -25,14 +34,21 @@ class UpdateHostingGlobals(BaseModel):
     r"""The id of the namespace (prefixed with ns_)"""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["namespaceId"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 if val is not None or k not in optional_fields:
@@ -55,6 +71,7 @@ UpdateHostingRerankModel = Literal[
 
 LlmModel = Literal[
     "openai:gpt-4.1",
+    "openai:gpt-5.5",
     "openai:gpt-5.2",
     "openai:gpt-5.1",
     "openai:gpt-5",
@@ -74,6 +91,7 @@ class UpdateHostingRequestTypedDict(TypedDict):
     allowed_emails: NotRequired[List[str]]
     allowed_email_domains: NotRequired[List[str]]
     system_prompt: NotRequired[str]
+    r"""Custom instructions for the chat. Agentset always appends its retrieval and citation rules, so inline citations keep working. Send an empty string to reset to Agentset's default prompt; leave it out to keep the current prompt."""
     example_questions: NotRequired[List[str]]
     example_search_queries: NotRequired[List[str]]
     welcome_message: NotRequired[str]
@@ -111,6 +129,7 @@ class UpdateHostingRequest(BaseModel):
     ] = None
 
     system_prompt: Annotated[Optional[str], pydantic.Field(alias="systemPrompt")] = None
+    r"""Custom instructions for the chat. Agentset always appends its retrieval and citation rules, so inline citations keep working. Send an empty string to reset to Agentset's default prompt; leave it out to keep the current prompt."""
 
     example_questions: Annotated[
         Optional[List[str]], pydantic.Field(alias="exampleQuestions")
@@ -143,6 +162,9 @@ class UpdateHostingRequest(BaseModel):
     rerank_limit: Annotated[Optional[int], pydantic.Field(alias="rerankLimit")] = None
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(
             [
@@ -168,12 +190,16 @@ class UpdateHostingRequest(BaseModel):
             ]
         )
         nullable_fields = set(["logo", "ogImage"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
             is_nullable_and_explicitly_set = (
                 k in nullable_fields
                 and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member

@@ -12,6 +12,4 @@ value: UnauthorizedCode = "unauthorized"
 
 ## Values
 
-| Name           | Value          |
-| -------------- | -------------- |
-| `UNAUTHORIZED` | unauthorized   |
+- `"unauthorized"`

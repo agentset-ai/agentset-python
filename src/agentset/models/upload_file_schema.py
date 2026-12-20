@@ -12,7 +12,7 @@ class UploadFileSchemaTypedDict(TypedDict):
     content_type: str
     r"""Content type"""
     file_size: float
-    r"""File size in bytes"""
+    r"""File size in bytes. The maximum is 200 MB (5 MB on the Free plan)."""
 
 
 class UploadFileSchema(BaseModel):
@@ -23,7 +23,7 @@ class UploadFileSchema(BaseModel):
     r"""Content type"""
 
     file_size: Annotated[float, pydantic.Field(alias="fileSize")]
-    r"""File size in bytes"""
+    r"""File size in bytes. The maximum is 200 MB (5 MB on the Free plan)."""
 
 
 try:
