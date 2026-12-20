@@ -2,13 +2,31 @@
 
 from __future__ import annotations
 from .ingest_job_status import IngestJobStatus
-from agentset.types import BaseModel, Nullable, OptionalNullable, UNSET, UNSET_SENTINEL
-from agentset.utils import validate_const
+from agentset.types import (
+    BaseModel,
+    Nullable,
+    OptionalNullable,
+    UNSET,
+    UNSET_SENTINEL,
+    current_exclude_none,
+    serialize_with_info,
+)
+from agentset.types.basemodel import current_filtered_dump
 import pydantic
 from pydantic import model_serializer
-from pydantic.functional_validators import AfterValidator
 from typing import Literal
 from typing_extensions import Annotated, NotRequired, TypedDict
+
+
+IngestJobWebhookEventEvent = Literal[
+    "ingest_job.queued",
+    "ingest_job.queued_for_resync",
+    "ingest_job.queued_for_deletion",
+    "ingest_job.processing",
+    "ingest_job.error",
+    "ingest_job.ready",
+    "ingest_job.deleted",
+]
 
 
 class IngestJobWebhookEventDataTypedDict(TypedDict):
@@ -56,15 +74,22 @@ class IngestJobWebhookEventData(BaseModel):
     r"""Error message if ingest job failed."""
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
         optional_fields = set(["error"])
         nullable_fields = set(["name", "error"])
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
             is_nullable_and_explicitly_set = (
                 k in nullable_fields
                 and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
@@ -85,9 +110,9 @@ class IngestJobWebhookEventTypedDict(TypedDict):
     r"""Triggered when an ingest job is queued, processed, ready, or deleted."""
 
     id: str
+    event: IngestJobWebhookEventEvent
     created_at: str
     data: IngestJobWebhookEventDataTypedDict
-    event: Literal["ingest_job.queued"]
 
 
 class IngestJobWebhookEvent(BaseModel):
@@ -95,17 +120,11 @@ class IngestJobWebhookEvent(BaseModel):
 
     id: str
 
+    event: IngestJobWebhookEventEvent
+
     created_at: Annotated[str, pydantic.Field(alias="createdAt")]
 
     data: IngestJobWebhookEventData
-
-    EVENT: Annotated[
-        Annotated[
-            Literal["ingest_job.queued"],
-            AfterValidator(validate_const("ingest_job.queued")),
-        ],
-        pydantic.Field(alias="event"),
-    ] = "ingest_job.queued"
 
 
 try:

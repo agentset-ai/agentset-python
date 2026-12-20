@@ -6,12 +6,15 @@ A short code indicating the error code returned.
 
 ```python
 from agentset.models import ConflictCode
+
+# Open enum: unrecognized values are captured as UnrecognizedStr
 value: ConflictCode = "conflict"
 ```
 
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `CONFLICT` | conflict   |
+This is an open enum. Unrecognized values will not fail type checks.
+
+- `"conflict"`
+- `"invite_pending"`

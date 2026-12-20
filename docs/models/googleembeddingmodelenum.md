@@ -10,6 +10,4 @@ value: GoogleEmbeddingModelEnum = "text-embedding-004"
 
 ## Values
 
-| Name                 | Value                |
-| -------------------- | -------------------- |
-| `TEXT_EMBEDDING_004` | text-embedding-004   |
+- `"text-embedding-004"`

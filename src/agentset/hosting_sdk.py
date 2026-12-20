@@ -6,7 +6,7 @@ from agentset._hooks import HookContext
 from agentset.types import BaseModel, OptionalNullable, UNSET
 from agentset.utils import get_security_from_env
 from agentset.utils.unmarshal_json_response import unmarshal_json_response
-from typing import Any, List, Mapping, Optional, Union, cast
+from typing import Any, Iterable, List, Mapping, Optional, Union, cast
 
 
 class HostingSDK(BaseSDK):
@@ -35,6 +35,9 @@ class HostingSDK(BaseSDK):
         url_variables = None
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
+
+        if timeout_ms is None:
+            timeout_ms = 300000
 
         if server_url is not None:
             base_url = server_url
@@ -82,21 +85,18 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst hosting = await ns.hosting.get();\nconsole.log(hosting);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -181,6 +181,9 @@ class HostingSDK(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -227,21 +230,18 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst hosting = await ns.hosting.get();\nconsole.log(hosting);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -326,6 +326,9 @@ class HostingSDK(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -372,21 +375,18 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst hosting = await ns.hosting.enable();\nconsole.log(hosting);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -471,6 +471,9 @@ class HostingSDK(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -517,21 +520,18 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nconst hosting = await ns.hosting.enable();\nconsole.log(hosting);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -600,11 +600,11 @@ class HostingSDK(BaseSDK):
         og_description: Optional[str] = None,
         og_image: OptionalNullable[str] = UNSET,
         protected: Optional[bool] = None,
-        allowed_emails: Optional[List[str]] = None,
-        allowed_email_domains: Optional[List[str]] = None,
+        allowed_emails: Optional[Iterable[str]] = None,
+        allowed_email_domains: Optional[Iterable[str]] = None,
         system_prompt: Optional[str] = None,
-        example_questions: Optional[List[str]] = None,
-        example_search_queries: Optional[List[str]] = None,
+        example_questions: Optional[Iterable[str]] = None,
+        example_search_queries: Optional[Iterable[str]] = None,
         welcome_message: Optional[str] = None,
         citation_metadata_path: Optional[str] = None,
         search_enabled: Optional[bool] = None,
@@ -630,7 +630,7 @@ class HostingSDK(BaseSDK):
         :param protected:
         :param allowed_emails:
         :param allowed_email_domains:
-        :param system_prompt:
+        :param system_prompt: Custom instructions for the chat. Agentset always appends its retrieval and citation rules, so inline citations keep working. Send an empty string to reset to Agentset's default prompt; leave it out to keep the current prompt.
         :param example_questions:
         :param example_search_queries:
         :param welcome_message:
@@ -650,6 +650,9 @@ class HostingSDK(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -663,11 +666,15 @@ class HostingSDK(BaseSDK):
             og_description=og_description,
             og_image=og_image,
             protected=protected,
-            allowed_emails=allowed_emails,
-            allowed_email_domains=allowed_email_domains,
+            allowed_emails=utils.unmarshal(allowed_emails, Optional[List[str]]),
+            allowed_email_domains=utils.unmarshal(
+                allowed_email_domains, Optional[List[str]]
+            ),
             system_prompt=system_prompt,
-            example_questions=example_questions,
-            example_search_queries=example_search_queries,
+            example_questions=utils.unmarshal(example_questions, Optional[List[str]]),
+            example_search_queries=utils.unmarshal(
+                example_search_queries, Optional[List[str]]
+            ),
             welcome_message=welcome_message,
             citation_metadata_path=citation_metadata_path,
             search_enabled=search_enabled,
@@ -717,21 +724,18 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst updatedHosting = await ns.hosting.update({\n  title: "My Knowledge Base",\n  welcomeMessage: "Welcome to my knowledge base!",\n  searchEnabled: true,\n});\nconsole.log(updatedHosting);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -800,11 +804,11 @@ class HostingSDK(BaseSDK):
         og_description: Optional[str] = None,
         og_image: OptionalNullable[str] = UNSET,
         protected: Optional[bool] = None,
-        allowed_emails: Optional[List[str]] = None,
-        allowed_email_domains: Optional[List[str]] = None,
+        allowed_emails: Optional[Iterable[str]] = None,
+        allowed_email_domains: Optional[Iterable[str]] = None,
         system_prompt: Optional[str] = None,
-        example_questions: Optional[List[str]] = None,
-        example_search_queries: Optional[List[str]] = None,
+        example_questions: Optional[Iterable[str]] = None,
+        example_search_queries: Optional[Iterable[str]] = None,
         welcome_message: Optional[str] = None,
         citation_metadata_path: Optional[str] = None,
         search_enabled: Optional[bool] = None,
@@ -830,7 +834,7 @@ class HostingSDK(BaseSDK):
         :param protected:
         :param allowed_emails:
         :param allowed_email_domains:
-        :param system_prompt:
+        :param system_prompt: Custom instructions for the chat. Agentset always appends its retrieval and citation rules, so inline citations keep working. Send an empty string to reset to Agentset's default prompt; leave it out to keep the current prompt.
         :param example_questions:
         :param example_search_queries:
         :param welcome_message:
@@ -850,6 +854,9 @@ class HostingSDK(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -863,11 +870,15 @@ class HostingSDK(BaseSDK):
             og_description=og_description,
             og_image=og_image,
             protected=protected,
-            allowed_emails=allowed_emails,
-            allowed_email_domains=allowed_email_domains,
+            allowed_emails=utils.unmarshal(allowed_emails, Optional[List[str]]),
+            allowed_email_domains=utils.unmarshal(
+                allowed_email_domains, Optional[List[str]]
+            ),
             system_prompt=system_prompt,
-            example_questions=example_questions,
-            example_search_queries=example_search_queries,
+            example_questions=utils.unmarshal(example_questions, Optional[List[str]]),
+            example_search_queries=utils.unmarshal(
+                example_search_queries, Optional[List[str]]
+            ),
             welcome_message=welcome_message,
             citation_metadata_path=citation_metadata_path,
             search_enabled=search_enabled,
@@ -917,21 +928,18 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\nconst ns = agentset.namespace(\'ns_xxx\');\n\nconst updatedHosting = await ns.hosting.update({\n  title: "My Knowledge Base",\n  welcomeMessage: "Welcome to my knowledge base!",\n  searchEnabled: true,\n});\nconsole.log(updatedHosting);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1016,6 +1024,9 @@ class HostingSDK(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1062,26 +1073,23 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nawait ns.hosting.delete();\nconsole.log(\"Hosting deleted\");\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteHostingResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(
@@ -1161,6 +1169,9 @@ class HostingSDK(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1207,26 +1218,23 @@ class HostingSDK(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Hosting"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\nconst ns = agentset.namespace('ns_xxx');\n\nawait ns.hosting.delete();\nconsole.log(\"Hosting deleted\");\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteHostingResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(

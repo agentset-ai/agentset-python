@@ -6,12 +6,15 @@ A short code indicating the error code returned.
 
 ```python
 from agentset.models import ForbiddenCode
+
+# Open enum: unrecognized values are captured as UnrecognizedStr
 value: ForbiddenCode = "forbidden"
 ```
 
 
 ## Values
 
-| Name        | Value       |
-| ----------- | ----------- |
-| `FORBIDDEN` | forbidden   |
+This is an open enum. Unrecognized values will not fail type checks.
+
+- `"forbidden"`
+- `"exceeded_limit"`

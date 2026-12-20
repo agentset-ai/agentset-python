@@ -6,14 +6,16 @@ Processing mode for the parser. `fast` favors speed, `accurate` (pro subscriptio
 
 ```python
 from agentset.models import Mode
+
+# Open enum: unrecognized values are captured as UnrecognizedStr
 value: Mode = "fast"
 ```
 
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `FAST`     | fast       |
-| `BALANCED` | balanced   |
-| `ACCURATE` | accurate   |
+This is an open enum. Unrecognized values will not fail type checks.
+
+- `"fast"`
+- `"balanced"`
+- `"accurate"`

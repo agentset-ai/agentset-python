@@ -32,6 +32,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -70,21 +73,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\n\nconst namespaces = await agentset.namespaces.list();\nconsole.log(namespaces);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -165,6 +165,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -203,21 +206,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": "\nimport { Agentset } from \"agentset\";\n\nconst agentset = new Agentset({ apiKey: 'agentset_xxx' });\n\nconst namespaces = await agentset.namespaces.list();\nconsole.log(namespaces);\n",
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -312,6 +312,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -365,21 +368,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nconst namespace = await agentset.namespaces.create({\n  name: "My Knowledge Base",\n  slug: "my-knowledge-base",\n  // embeddingConfig: {...},\n  // vectorStoreConfig: {...},\n});\nconsole.log(namespace);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -474,6 +474,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -527,21 +530,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nconst namespace = await agentset.namespaces.create({\n  name: "My Knowledge Base",\n  slug: "my-knowledge-base",\n  // embeddingConfig: {...},\n  // vectorStoreConfig: {...},\n});\nconsole.log(namespace);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -626,6 +626,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -672,21 +675,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nconst namespace = await agentset.namespaces.get("ns_xxx");\nconsole.log(namespace);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -771,6 +771,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -817,21 +820,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nconst namespace = await agentset.namespaces.get("ns_xxx");\nconsole.log(namespace);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -916,6 +916,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -966,21 +969,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nconst updatedNamespace = await agentset.namespaces.update("ns_xxx", {\n  name: "Updated Knowledge Base",\n});\nconsole.log(updatedNamespace);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1065,6 +1065,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1115,21 +1118,18 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nconst updatedNamespace = await agentset.namespaces.update("ns_xxx", {\n  name: "Updated Knowledge Base",\n});\nconsole.log(updatedNamespace);\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
@@ -1214,6 +1214,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1260,26 +1263,23 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nawait agentset.namespaces.delete("ns_xxx");\nconsole.log("Namespace queued for deletion");\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteNamespaceResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(
@@ -1359,6 +1359,9 @@ class Namespaces(BaseSDK):
         if timeout_ms is None:
             timeout_ms = self.sdk_configuration.timeout_ms
 
+        if timeout_ms is None:
+            timeout_ms = 300000
+
         if server_url is not None:
             base_url = server_url
         else:
@@ -1405,26 +1408,23 @@ class Namespaces(BaseSDK):
                 security_source=get_security_from_env(
                     self.sdk_configuration.security, models.Security
                 ),
+                tags=["Namespaces"],
+                extensions={
+                    "x-codeSamples": [
+                        {
+                            "lang": "TypeScript",
+                            "source": '\nimport { Agentset } from "agentset";\n\nconst agentset = new Agentset({ apiKey: \'agentset_xxx\' });\n\nawait agentset.namespaces.delete("ns_xxx");\nconsole.log("Namespace queued for deletion");\n',
+                        }
+                    ]
+                },
             ),
             request=req,
-            error_status_codes=[
-                "400",
-                "401",
-                "403",
-                "404",
-                "409",
-                "410",
-                "422",
-                "429",
-                "4XX",
-                "500",
-                "5XX",
-            ],
+            is_error_status_code=lambda c: utils.match_status_codes(["4XX", "5XX"], c),
             retry_config=retry_config,
         )
 
         response_data: Any = None
-        if utils.match_response(http_res, "204", "application/json"):
+        if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeleteNamespaceResponse, http_res)
         if utils.match_response(http_res, "400", "application/json"):
             response_data = unmarshal_json_response(

@@ -6,13 +6,15 @@ The OpenAI embedding model enum.
 
 ```python
 from agentset.models import OpenaiEmbeddingModelEnum
+
+# Open enum: unrecognized values are captured as UnrecognizedStr
 value: OpenaiEmbeddingModelEnum = "text-embedding-3-small"
 ```
 
 
 ## Values
 
-| Name                     | Value                    |
-| ------------------------ | ------------------------ |
-| `TEXT_EMBEDDING_3_SMALL` | text-embedding-3-small   |
-| `TEXT_EMBEDDING_3_LARGE` | text-embedding-3-large   |
+This is an open enum. Unrecognized values will not fail type checks.
+
+- `"text-embedding-3-small"`
+- `"text-embedding-3-large"`

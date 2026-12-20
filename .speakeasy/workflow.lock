@@ -1,9 +1,9 @@
-speakeasyVersion: 1.741.4
+speakeasyVersion: 1.814.7
 sources:
     AgentsetAPI:
         sourceNamespace: agentset-api
-        sourceRevisionDigest: sha256:ff64f8f72cc11cfff31bf5f55a16344f52071ccd66f57f527af35d801d5a55c6
-        sourceBlobDigest: sha256:464e2bf29eae9f8ed4a434bcc75278fd03651d2a7d82e72c2f5ba94578bc4da3
+        sourceRevisionDigest: sha256:1e5381310f3448cc7e3079f781bd8aee2e34340bf54df663f730f9edaf01140e
+        sourceBlobDigest: sha256:be9863a582d0ba78ea2b04578440dfefcb21504e7dc8f97da31252d3e37acf0d
         tags:
             - latest
             - 0.0.1
@@ -11,10 +11,10 @@ targets:
     agentset:
         source: AgentsetAPI
         sourceNamespace: agentset-api
-        sourceRevisionDigest: sha256:ff64f8f72cc11cfff31bf5f55a16344f52071ccd66f57f527af35d801d5a55c6
-        sourceBlobDigest: sha256:464e2bf29eae9f8ed4a434bcc75278fd03651d2a7d82e72c2f5ba94578bc4da3
+        sourceRevisionDigest: sha256:1e5381310f3448cc7e3079f781bd8aee2e34340bf54df663f730f9edaf01140e
+        sourceBlobDigest: sha256:be9863a582d0ba78ea2b04578440dfefcb21504e7dc8f97da31252d3e37acf0d
         codeSamplesNamespace: agentset-api-python-code-samples
-        codeSamplesRevisionDigest: sha256:56b65605a51344418c78b8bca38ba2aa88253a05c2ee37f884269b536d991a59
+        codeSamplesRevisionDigest: sha256:2995c23763eead39087ad99d800a2f609398787b8ea0b2ebaa515b8cbc0c29f7
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: latest

@@ -8,15 +8,17 @@
 
 ```python
 from agentset.models import IngestJobConfigOutputStrategy
+
+# Open enum: unrecognized values are captured as UnrecognizedStr
 value: IngestJobConfigOutputStrategy = "auto"
 ```
 
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `AUTO`     | auto       |
-| `FAST`     | fast       |
-| `HI_RES`   | hi_res     |
-| `OCR_ONLY` | ocr_only   |
+This is an open enum. Unrecognized values will not fail type checks.
+
+- `"auto"`
+- `"fast"`
+- `"hi_res"`
+- `"ocr_only"`

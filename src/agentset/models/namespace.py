@@ -6,7 +6,14 @@ from .embedding_model_configoutput import (
     EmbeddingModelConfigOutputTypedDict,
 )
 from .vector_store_config import VectorStoreConfig, VectorStoreConfigTypedDict
-from agentset.types import BaseModel, Nullable, UNSET_SENTINEL
+from agentset.types import (
+    BaseModel,
+    Nullable,
+    UNSET_SENTINEL,
+    current_exclude_none,
+    serialize_with_info,
+)
+from agentset.types.basemodel import current_filtered_dump
 import pydantic
 from pydantic import model_serializer
 from typing_extensions import Annotated, TypedDict
@@ -52,13 +59,20 @@ class Namespace(BaseModel):
     ]
 
     @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
     def serialize_model(self, handler):
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
-            k = f.alias or n
-            val = serialized.get(k)
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
 
             if val != UNSET_SENTINEL:
                 m[k] = val

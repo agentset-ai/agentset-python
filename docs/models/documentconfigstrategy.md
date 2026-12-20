@@ -14,9 +14,7 @@ value: DocumentConfigStrategy = "auto"
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `AUTO`     | auto       |
-| `FAST`     | fast       |
-| `HI_RES`   | hi_res     |
-| `OCR_ONLY` | ocr_only   |
+- `"auto"`
+- `"fast"`
+- `"hi_res"`
+- `"ocr_only"`

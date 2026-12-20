@@ -12,6 +12,4 @@ value: ListIngestJobsOrderBy = "createdAt"
 
 ## Values
 
-| Name         | Value        |
-| ------------ | ------------ |
-| `CREATED_AT` | createdAt    |
+- `"createdAt"`

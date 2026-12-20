@@ -12,6 +12,4 @@ value: NotFoundCode = "not_found"
 
 ## Values
 
-| Name        | Value       |
-| ----------- | ----------- |
-| `NOT_FOUND` | not_found   |
+- `"not_found"`

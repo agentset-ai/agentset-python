@@ -12,6 +12,4 @@ value: BadRequestCode = "bad_request"
 
 ## Values
 
-| Name          | Value         |
-| ------------- | ------------- |
-| `BAD_REQUEST` | bad_request   |
+- `"bad_request"`

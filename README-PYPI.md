@@ -315,7 +315,7 @@ with Agentset(
     token="AGENTSET_API_KEY",
 ) as a_client:
 
-    res = a_client.ingest_jobs.list(order_by="createdAt", order="desc", cursor_direction="forward", per_page=30)
+    res = a_client.ingest_jobs.list(order_by="createdAt", order="desc", cursor_direction="forward", per_page=30.0)
 
     while res is not None:
         # Handle items
@@ -543,6 +543,20 @@ class CustomClient(AsyncHttpClient):
 
 s = Agentset(async_client=CustomClient(httpx.AsyncClient()))
 ```
+### httpx2 (Pydantic's httpx fork)
+
+[httpx2](https://httpx2.pydantic.dev/) is Pydantic's maintained fork of `httpx`. To run this SDK on httpx2, call `alias_httpx()` at your program's entry point, before importing the SDK, so every `import httpx` — including the ones inside the SDK — resolves to `httpx2`:
+```python
+import httpx2
+
+httpx2.alias_httpx()
+
+from agentset import Agentset
+
+s = Agentset()
+```
+
+An SDK can also be generated against httpx2 directly, so it depends on the fork instead of `httpx`, by setting `python.httpClientLibrary: httpx2` in `gen.yaml`.
 <!-- End Custom HTTP Client [http-client] -->
 
 <!-- Start Resource Management [resource-management] -->
@@ -560,6 +574,7 @@ def main():
         token="AGENTSET_API_KEY",
     ) as a_client:
         # Rest of application here...
+        pass
 
 
 # Or when using async:
@@ -569,6 +584,7 @@ async def amain():
         token="AGENTSET_API_KEY",
     ) as a_client:
         # Rest of application here...
+        pass
 ```
 <!-- End Resource Management [resource-management] -->
 
@@ -586,7 +602,7 @@ logging.basicConfig(level=logging.DEBUG)
 s = Agentset(debug_logger=logging.getLogger("agentset"))
 ```
 
-You can also enable a default debug logger by setting an environment variable `AGENTSET_DEBUG` to true.
+You can also enable a default debug logger by setting an environment variable `AGENTSET_DEBUG` to `true`, `1`, `yes` or `on` (case-insensitive). Any other value leaves it off.
 <!-- End Debugging [debug] -->
 
 <!-- Placeholder for Future Speakeasy SDK Sections -->
