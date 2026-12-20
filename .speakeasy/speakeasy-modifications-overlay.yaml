@@ -63,3 +63,16 @@ actions:
       created_at: 1758787828003
       reviewed_at: 1758790824252
       type: method-name
+  # Default request timeout (ms). Without it the SDK uses httpx's 5 s client
+  # default; 300 s matches the API's longest server-side limit.
+  - target: $
+    update:
+      x-speakeasy-timeout: 300000
+  # Keep system_prompt non-nullable so system_prompt=None leaves the prompt
+  # unchanged, as in 0.7.1; an empty string resets it.
+  - target: $["paths"]["/v1/namespace/{namespaceId}/hosting"]["patch"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["systemPrompt"]["anyOf"]
+    remove: true
+  - target: $["paths"]["/v1/namespace/{namespaceId}/hosting"]["patch"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["systemPrompt"]
+    update:
+      type: string
+      description: Custom instructions for the chat. Agentset always appends its retrieval and citation rules, so inline citations keep working. Send an empty string to reset to Agentset's default prompt; leave it out to keep the current prompt.
